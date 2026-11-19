@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AlunoApp from "./AlunoApp";
-
+import ProfessorApp from "./ProfessorApp";
 
 type AuthTab = "login" | "register";
 type Role = "aluno" | "professor";
@@ -25,7 +25,7 @@ const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
 export default function IndexScreen() {
   const [authTab, setAuthTab] = useState<AuthTab>("login");
-  const [role, setRole] = useState<Role>("aluno");
+  const [role, setRole] = useState<Role>("professor");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -46,7 +46,15 @@ export default function IndexScreen() {
   }
 
   function fillDemo() {
-    setEmail(role === "aluno" ? "aluno@quizflow.com" : "professor@quizflow.com");
+    if (role === "professor") {
+      setName("Professor");
+      setEmail("professor@quizflow.com");
+      setPassword("123456");
+      setAuthToken("demo-token");
+      return;
+    }
+
+    setEmail("aluno@quizflow.com");
     setPassword("123456");
     setMessage("Dados preenchidos. Para entrar, essa conta precisa estar cadastrada no banco de dados.");
     setMessageIsError(false);
@@ -128,7 +136,23 @@ export default function IndexScreen() {
       }
     } catch (error) {
       const messageText = error instanceof Error ? error.message : "Não foi possível conectar ao servidor.";
-      if (messageText.includes("Network request failed") || messageText.includes("Failed to fetch")) {
+      const isNetworkError =
+        messageText.includes("Network request failed") || messageText.includes("Failed to fetch");
+
+      // Permite entrar no painel do professor em modo visualização se o backend estiver offline
+      if (
+        isNetworkError &&
+        authTab === "login" &&
+        role === "professor" &&
+        email.trim().toLowerCase() === "professor@quizflow.com" &&
+        password === "123456"
+      ) {
+        setName(name || "Professor");
+        setAuthToken("demo-token");
+        return;
+      }
+
+      if (isNetworkError) {
         setMessage(`Não foi possível conectar à API em ${API_BASE_URL}. Confira se o backend está iniciado e se o endereço da API está correto.`);
       } else {
         setMessage(messageText);
@@ -138,6 +162,7 @@ export default function IndexScreen() {
       setLoading(false);
     }
   }
+
   if (authToken && role === "aluno") {
     return (
       <AlunoApp
@@ -147,6 +172,17 @@ export default function IndexScreen() {
       />
     );
   }
+
+  if (authToken && role === "professor") {
+    return (
+      <ProfessorApp
+        userName={name || "Professor"}
+        authToken={authToken}
+        onLogout={() => setAuthToken(null)}
+      />
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" />

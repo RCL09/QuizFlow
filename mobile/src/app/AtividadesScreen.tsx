@@ -83,9 +83,10 @@ type Props = {
   userName?: string;
   authToken?: string | null;
   onLogout?: () => void;
+  onViewProfile?: () => void;
 };
 
-export default function AtividadesScreen({ userName = "Ana", authToken, onLogout }: Props) {
+export default function AtividadesScreen({ userName = "Ana", authToken, onLogout, onViewProfile }: Props) {
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [atividades, setAtividades] = useState<Atividade[]>(ATIVIDADES_EXEMPLO);
   const [erro, setErro] = useState("");
@@ -101,7 +102,6 @@ export default function AtividadesScreen({ userName = "Ana", authToken, onLogout
   async function carregarAtividades() {
     setErro("");
     try {
-      // Endpoint sugerido: ajuste para a rota real do seu backend.
       const response = await fetch(`${API_BASE_URL}/api/aluno/atividades`, {
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
       });
@@ -132,21 +132,11 @@ export default function AtividadesScreen({ userName = "Ana", authToken, onLogout
     );
   }
 
-  const inicial = userName.trim().charAt(0).toUpperCase() || "A";
-
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Topo */}
-        <View style={styles.header}>
-          <Text style={styles.brand}>QuizFlow</Text>
-          <Pressable onLongPress={onLogout} style={styles.avatar}>
-            <Text style={styles.avatarText}>{inicial}</Text>
-          </Pressable>
-        </View>
-
         <Text style={styles.hello}>Olá, {userName}!</Text>
 
         {/* Filtros */}
@@ -223,16 +213,9 @@ function Chip({ label, ativo, onPress }: { label: string; ativo: boolean; onPres
   );
 }
 
-const ROXO = "#6E4FC9";
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F4F1FB" },
   scroll: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 20 },
-
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
-  brand: { fontSize: 27, fontWeight: "800", color: "#7B57D1", letterSpacing: -0.5 },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#E1E7FA", alignItems: "center", justifyContent: "center" },
-  avatarText: { color: ROXO, fontSize: 18, fontWeight: "800" },
 
   hello: { fontSize: 26, fontWeight: "800", color: "#1E1B33", marginBottom: 14 },
 

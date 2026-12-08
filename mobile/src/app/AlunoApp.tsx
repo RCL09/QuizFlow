@@ -7,6 +7,8 @@ import {
   StyleSheet,
   Text,
   View,
+  Modal,
+  TouchableOpacity,
 } from "react-native";
 
 import TurmasScreen from "./TurmasScreen";
@@ -21,17 +23,27 @@ type Props = {
   onLogout?: () => void;
 };
 
-/**
- * Casca do app do aluno: guarda qual aba está aberta e desenha a barra
- * inferior uma única vez. As telas internas (Turmas/Atividades/Notas) NÃO
- * têm barra própria — ela vive só aqui, para não aparecer duplicada.
- */
 export default function AlunoApp({ userName = "Aluno", authToken, onLogout }: Props) {
   const [tab, setTab] = useState<AlunoTab>("turmas");
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  const inicial = userName ? userName.trim().charAt(0).toUpperCase() : "A";
 
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#F4F1FB" />
+
+      {/* CABEÇALHO GLOBAL UNIFICADO (QuizFlow na esquerda + Avatar único na direita) */}
+      <View style={styles.header}>
+        <Text style={styles.brand}>QuizFlow</Text>
+        
+        <Pressable 
+          style={styles.avatar} 
+          onPress={() => setMenuAberto(!menuAberto)}
+        >
+          <Text style={styles.avatarText}>{inicial}</Text>
+        </Pressable>
+      </View>
 
       <View style={styles.content}>
         {tab === "turmas" && (
@@ -45,6 +57,7 @@ export default function AlunoApp({ userName = "Aluno", authToken, onLogout }: Pr
         )}
       </View>
 
+      {/* BARRA INFERIOR */}
       <View style={styles.bottomNav}>
         <NavItem
           icon="👥"
@@ -65,6 +78,43 @@ export default function AlunoApp({ userName = "Aluno", authToken, onLogout }: Pr
           onPress={() => setTab("notas")}
         />
       </View>
+
+      {/* MODAL DO MENU DE PERFIL */}
+      <Modal
+        transparent={true}
+        visible={menuAberto}
+        animationType="fade"
+        onRequestClose={() => setMenuAberto(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setMenuAberto(false)}>
+          <View style={styles.menuBox}>
+            
+            <TouchableOpacity 
+              style={styles.menuItem} 
+              onPress={() => { 
+                setMenuAberto(false); 
+                console.log("Visualizar perfil"); 
+              }}
+            >
+              <Text style={styles.menuText}>👤 Visualizar Perfil</Text>
+            </TouchableOpacity>
+            
+            <View style={styles.divider} />
+            
+            <TouchableOpacity 
+              style={styles.menuItem} 
+              onPress={() => { 
+                setMenuAberto(false); 
+                if (onLogout) onLogout(); 
+              }}
+            >
+              <Text style={[styles.menuText, { color: "#D93838" }]}>🚪 Sair da conta</Text>
+            </TouchableOpacity>
+
+          </View>
+        </Pressable>
+      </Modal>
+
     </SafeAreaView>
   );
 }
@@ -92,7 +142,40 @@ function NavItem({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F4F1FB" },
+  
+  // CABEÇALHO
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: Platform.OS === "ios" ? 10 : 16,
+    paddingBottom: 10,
+    backgroundColor: "#F4F1FB",
+  },
+  brand: { 
+    fontSize: 27, 
+    fontWeight: "800", 
+    color: "#7B57D1", 
+    letterSpacing: -0.5 
+  },
+  avatar: {
+    backgroundColor: "#E8E0FF",
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarText: {
+    color: "#6A4C9C",
+    fontWeight: "800",
+    fontSize: 18,
+  },
+
   content: { flex: 1 },
+  
+  // BARRA INFERIOR
   bottomNav: {
     flexDirection: "row",
     backgroundColor: "#FFFFFF",
@@ -107,4 +190,40 @@ const styles = StyleSheet.create({
   navIcon: { fontSize: 18 },
   navLabel: { fontSize: 12, color: "#8A8799", marginTop: 4, fontWeight: "600" },
   navLabelActive: { color: "#4B2FA0", fontWeight: "800" },
+
+  // MENU SUSPENSO (MODAL)
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.1)",
+  },
+  menuBox: {
+    position: "absolute",
+    top: Platform.OS === "ios" ? 65 : 75,
+    right: 20,
+    backgroundColor: "white",
+    borderRadius: 12,
+    width: 190,
+    shadowColor: "#2A1458",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: "#ECE7F8",
+    overflow: "hidden",
+  },
+  menuItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
+  menuText: {
+    fontSize: 15,
+    color: "#33323B",
+    fontWeight: "600",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#F3EEFA",
+    marginHorizontal: 10,
+  },
 });

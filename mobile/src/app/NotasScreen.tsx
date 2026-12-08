@@ -66,7 +66,6 @@ export default function NotasScreen({ userName = "Ana", authToken, onLogout }: P
   async function carregarNotas() {
     setErro("");
     try {
-      // Endpoint sugerido: ajuste para a rota real do seu backend.
       const response = await fetch(`${API_BASE_URL}/api/aluno/notas`, {
         headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined,
       });
@@ -83,7 +82,6 @@ export default function NotasScreen({ userName = "Ana", authToken, onLogout }: P
     }
   }
 
-  const inicial = userName.trim().charAt(0).toUpperCase() || "A";
   const ultima = notas[0];
 
   return (
@@ -91,14 +89,6 @@ export default function NotasScreen({ userName = "Ana", authToken, onLogout }: P
       <StatusBar barStyle="dark-content" backgroundColor="#F4F1FB" />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Topo */}
-        <View style={styles.header}>
-          <Text style={styles.brand}>QuizFlow</Text>
-          <Pressable onLongPress={onLogout} style={styles.avatar}>
-            <Text style={styles.avatarText}>{inicial}</Text>
-          </Pressable>
-        </View>
-
         <Text style={styles.hello}>Olá, {userName}!</Text>
 
         {/* Resumo */}
@@ -192,16 +182,9 @@ function Chip({ label, ativo, onPress }: { label: string; ativo: boolean; onPres
   );
 }
 
-const ROXO = "#6E4FC9";
-
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F4F1FB" },
   scroll: { paddingHorizontal: 18, paddingTop: 14, paddingBottom: 20 },
-
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 },
-  brand: { fontSize: 27, fontWeight: "800", color: "#7B57D1", letterSpacing: -0.5 },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#E1E7FA", alignItems: "center", justifyContent: "center" },
-  avatarText: { color: ROXO, fontSize: 18, fontWeight: "800" },
 
   hello: { fontSize: 26, fontWeight: "800", color: "#1E1B33", marginBottom: 14 },
 
@@ -219,7 +202,7 @@ const styles = StyleSheet.create({
 
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 },
   sectionTitle: { fontSize: 19, fontWeight: "800", color: "#1E1B33" },
-  sectionLink: { fontSize: 13.5, fontWeight: "700", color: ROXO },
+  sectionLink: { fontSize: 13.5, fontWeight: "700", color: "#6E4FC9" },
 
   errorBox: { backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FECACA", borderRadius: 12, padding: 12, marginBottom: 14 },
   errorText: { color: "#B91C1C", fontSize: 12.5, fontWeight: "600" },

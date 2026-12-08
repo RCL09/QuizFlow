@@ -25,7 +25,6 @@ type Turma = {
   corClara: string;
 };
 
-// Dados de exemplo — troque pela resposta da sua API quando ela existir.
 const TURMAS_INICIAIS: Turma[] = [
   { id: "1", nome: "Matemática — 2º A", professor: "Prof. Carlos Menezes", alunos: 21, cor: "#7C5CD6", corClara: "#EDE7FB" },
   { id: "2", nome: "Português — 2º A", professor: "Profa. Renata Lopes", alunos: 21, cor: "#2BA3A6", corClara: "#DDF4F4" },
@@ -78,7 +77,6 @@ export default function TurmasScreen({ userName = "Ana", authToken, onLogout }: 
     setEnviando(true);
     setErro("");
     try {
-      // Endpoint sugerido: ajuste para a rota real do seu backend.
       const response = await fetch(`${API_BASE_URL}/api/turmas/entrar`, {
         method: "POST",
         headers: {
@@ -114,21 +112,14 @@ export default function TurmasScreen({ userName = "Ana", authToken, onLogout }: 
     }
   }
 
-  const inicial = userName.trim().charAt(0).toUpperCase() || "A";
-
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar barStyle="dark-content" backgroundColor="#F7F5FD" />
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        {/* Topo */}
-        <View style={styles.header}>
-          <Text style={styles.brand}>QuizFlow</Text>
-          <Pressable onLongPress={onLogout} style={styles.avatar}>
-            <Text style={styles.avatarText}>{inicial}</Text>
-          </Pressable>
-        </View>
-
+        
+        {/* O Header com Logo e Avatar foi REMOVIDO daqui, pois já está no AlunoApp.tsx */}
+        
         <Text style={styles.hello}>Olá, {userName}!</Text>
 
         {/* Resumo */}
@@ -143,8 +134,8 @@ export default function TurmasScreen({ userName = "Ana", authToken, onLogout }: 
           onPress={abrirModal}
           style={({ pressed }) => [styles.joinButton, pressed && { opacity: 0.85 }]}
         >
-          <Text style={styles.joinPlus}>+</Text>
-          <Text style={styles.joinText}>Entrar com código da turma</Text>
+          {/* Correção do erro do "+": Colocando direto no texto */}
+          <Text style={styles.joinText}>+ Entrar com código da turma</Text>
         </Pressable>
 
         {/* Busca */}
@@ -249,11 +240,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#F7F5FD" },
   scroll: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24 },
 
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  brand: { fontSize: 28, fontWeight: "800", color: "#7B57D1", letterSpacing: -0.5 },
-  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: "#E4DBFA", alignItems: "center", justifyContent: "center" },
-  avatarText: { color: ROXO, fontSize: 18, fontWeight: "800" },
-
   hello: { fontSize: 28, fontWeight: "800", color: "#2A1458", marginBottom: 16 },
 
   statsRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
@@ -263,7 +249,6 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 11, color: "#3D3655" },
 
   joinButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: ROXO, borderRadius: 14, minHeight: 50, marginBottom: 12, shadowColor: ROXO, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
-  joinPlus: { color: "#FFFFFF", fontSize: 22, fontWeight: "700", marginTop: -2 },
   joinText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
 
   search: { flexDirection: "row", alignItems: "center", backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#CFCBDA", borderRadius: 12, paddingHorizontal: 12, minHeight: 46, marginBottom: 14 },

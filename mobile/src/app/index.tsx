@@ -14,7 +14,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import AlunoApp from "./AlunoApp";
+<<<<<<< HEAD
 import ProfessorApp from "./ProfessorApp";
+=======
+import ProfessorInicioScreen from "./ProfessorInicioScreen";
+
+>>>>>>> 32927718f8d4b5cb0010a45c408020300cd85043
 
 type AuthTab = "login" | "register";
 type Role = "aluno" | "professor";
@@ -174,6 +179,7 @@ export default function IndexScreen() {
   }
 
   if (authToken && role === "professor") {
+<<<<<<< HEAD
     return (
       <ProfessorApp
         userName={name || "Professor"}
@@ -183,6 +189,10 @@ export default function IndexScreen() {
     );
   }
 
+=======
+  return <ProfessorInicioScreen nomeProfessor={name || "Professor"} />;
+}
+>>>>>>> 32927718f8d4b5cb0010a45c408020300cd85043
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" />
